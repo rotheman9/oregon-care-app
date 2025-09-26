@@ -5,7 +5,12 @@ import { User, Facility, Resident, Medication } from '@prisma/client'
 
 interface DashboardClientProps {
   session: {
-    user: User & {
+    user: {
+      id: string
+      email: string
+      name: string
+      role: string
+      organizationId: string
       organization: {
         id: string
         name: string
@@ -68,19 +73,19 @@ export default function DashboardClient({ session, facilities, residents, medica
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div className="card">
               <h3 className="text-lg font-medium text-gray-900">Facilities</h3>
-              <p className="text-3xl font-bold text-primary-600">{facilities.length}</p>
+              <p className="text-3xl font-bold text-blue-600">{facilities.length}</p>
             </div>
             <div className="card">
               <h3 className="text-lg font-medium text-gray-900">Residents</h3>
-              <p className="text-3xl font-bold text-primary-600">{residents.length}</p>
+              <p className="text-3xl font-bold text-blue-600">{residents.length}</p>
             </div>
             <div className="card">
               <h3 className="text-lg font-medium text-gray-900">Active Medications</h3>
-              <p className="text-3xl font-bold text-primary-600">{medications.length}</p>
+              <p className="text-3xl font-bold text-blue-600">{medications.length}</p>
             </div>
             <div className="card">
               <h3 className="text-lg font-medium text-gray-900">Total Capacity</h3>
-              <p className="text-3xl font-bold text-primary-600">
+              <p className="text-3xl font-bold text-blue-600">
                 {facilities.reduce((sum, facility) => sum + facility.capacity, 0)}
               </p>
             </div>
