@@ -46,7 +46,10 @@ export const authOptions: NextAuthOptions = {
           name: user.name,
           role: user.role,
           organizationId: user.organizationId || '',
-          organization: user.organization
+          organization: user.organization ? {
+            id: user.organization.id,
+            name: user.organization.name
+          } : null
         }
       }
     })
