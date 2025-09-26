@@ -1,0 +1,155 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          UserRole  @default(STAFF)
+  organizationId String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  organization Organization? @relation(fields: [organizationId], references: [id])
+  accounts     Account[]
+  sessions     Session[]
+  facilities   Facility[]
+  residents    Resident[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  address   String?
+  phone     String?
+  email     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     User[]
+  facilities Facility[]
+}
+
+model Facility {
+  id             String   @id @default(cuid())
+  name           String
+  address        String
+  phone          String?
+  email          String?
+  capacity       Int
+  currentResidents Int   @default(0)
+  organizationId String
+  managerId      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  manager     User?         @relation(fields: [managerId], references: [id])
+  residents   Resident[]
+}
+
+model Resident {
+  id          String        @id @default(cuid())
+  firstName   String
+  lastName    String
+  dateOfBirth DateTime
+  gender      Gender
+  roomNumber  String?
+  admissionDate DateTime
+  status      ResidentStatus @default(ACTIVE)
+  emergencyContact String?
+  emergencyPhone   String?
+  medicalNotes     String?   @db.Text
+  facilityId       String
+  assignedStaffId  String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  facility      Facility     @relation(fields: [facilityId], references: [id])
+  assignedStaff User?        @relation(fields: [assignedStaffId], references: [id])
+  medications   Medication[]
+}
+
+model Medication {
+  id          String   @id @default(cuid())
+  name        String
+  dosage      String
+  frequency   String
+  instructions String? @db.Text
+  startDate   DateTime
+  endDate     DateTime?
+  isActive    Boolean  @default(true)
+  residentId  String
+  prescribedBy String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  resident Resident @relation(fields: [residentId], references: [id])
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  STAFF
+  NURSE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum ResidentStatus {
+  ACTIVE
+  DISCHARGED
+  DECEASED
+  TRANSFERRED
+}
